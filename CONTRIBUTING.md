@@ -14,6 +14,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/web.py
 python tests/csp.py
+python tests/options.py
 node scripts/build-css.js --check
 ```
 

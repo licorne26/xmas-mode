@@ -23,4 +23,5 @@
 .xm-toggle[aria-pressed="false"]{opacity:.55;filter:grayscale(1)}
 .xm-toggle.xm-right{right:16px}
 .xm-toggle.xm-left{left:16px}
+.xm-toggle.xm-inline{position:static;flex:0 0 auto;width:40px;height:40px;font-size:19px;box-shadow:none}
 @media print{.xm-layer,.xm-toggle{display:none!important}}

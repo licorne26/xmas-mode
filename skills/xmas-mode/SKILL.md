@@ -38,8 +38,14 @@ load it once before the closing body tag, adjusting the path for subdirectory de
   Options include `start` / `end` (MM-DD), `intensity` (light, medium, heavy), `snow` (boolean),
   `lights` (boolean or selector), `caps` and `hat` (selector or false), `snowColor` and `zIndex`.
   Disable unrequested effects. Use `refresh()` after layout shifts if needed.
-- If the floating tree covers another control, set `togglePosition: 'bottom-left'` or use
+- If the floating tree covers another control, put the switch in the header with
+  `toggleIn: '.site-header'` (appends) or `toggleIn: { before: '.site-header .cta' }`
+  (`data-toggle-in` / `data-toggle-before`), set `togglePosition: 'bottom-left'`, or use
   `toggle: false` with an accessible settings control wired to the handle's `toggle()`.
+- On landing pages, keep forms, video and interactive demos clear with `scope: '.hero'`
+  (`data-scope`): decorations show only while that section is on screen. With a sticky or
+  fixed header, pass `avoid: '.site-header'` (`data-avoid`) so caps never draw over it.
+  Use these options instead of editing `xmas-mode.js`.
 - Before mounting, read the site's Content-Security-Policy (`_headers`, `vercel.json`,
   `netlify.toml`, server or meta tag). If `style-src` lacks `'unsafe-inline'`, also copy
   [xmas-mode.css](references/web/xmas-mode.css) and link it in the head, before the script:

@@ -36,6 +36,17 @@ For custom options, remove the auto-init tag above and use this version instead.
 | Show only falling snow | `lights: false, caps: false, hat: false` |
 | Adjust snowfall | `intensity: 'light'`, `'medium'` or `'heavy'` |
 | Use an existing settings button | `toggle: false` and call `decorations.toggle()` |
+| Put the switch in the header | `toggleIn: '.site-header'` or `toggleIn: { before: '.site-header .cta' }` |
+| Decorate only the hero section | `scope: '.hero'` |
+| Keep caps off a sticky header | `avoid: '.site-header'` |
+
+Each option also works as an auto-init attribute: `data-toggle-in`, `data-toggle-before`,
+`data-scope` and `data-avoid`. For example, a landing page with a sticky header:
+
+```html
+<script src="/xmas-mode.js" data-xmas-auto data-intensity="light" data-lights=".top"
+        data-toggle-before=".top .button" data-scope=".hero" data-avoid=".top"></script>
+```
 
 Use one active instance per page. For single-page apps, call `decorations.destroy()` when
 leaving the decorated route. [Framework examples](../skills/xmas-mode/references/web/frameworks.md)

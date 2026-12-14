@@ -3,7 +3,7 @@
  *  elements, a string of lights, a Santa hat on your logo and an on/off switch.
  *  Zero dependencies. Turns itself off after the season ends.
  *
- *  Usage (script tag):   <script src="xmas-mode.js" data-xmas-auto></script>
+ *  Usage (script tag):   <script src="xmas-mode.js" data-xmas-auto>
  *  Usage (code):         const xmas = XmasMode.init({ intensity: 'light' });
  *                        xmas.destroy();  // remove everything
  *  Mark elements:        data-xmas-cap  → snow on top of it
@@ -31,6 +31,10 @@
     hat: '[data-xmas-hat]',    // selector for elements that get a Santa hat, or false
     toggle: true,              // floating on/off button
     togglePosition: 'bottom-right', // 'bottom-right' | 'bottom-left'
+    toggleIn: false,           // selector: put the switch inside this element (e.g. the header)
+                               // instead of floating; or { before: selector } to insert before it
+    scope: false,              // selector: show decorations only while this element is on screen
+    avoid: false,              // selector of sticky / fixed bars that caps and hats must not cover
     zIndex: 2147483000,
     respectReducedMotion: true, // no falling snow or twinkling when the OS asks for less motion
     styles: 'auto'             // 'auto' = use xmas-mode.css if loaded, else inject a <style>;
@@ -59,6 +63,7 @@
     '.xm-toggle:focus-visible{outline:3px solid #2f7d4f;outline-offset:2px}',
     '.xm-toggle[aria-pressed="false"]{opacity:.55;filter:grayscale(1)}',
     '.xm-toggle.xm-right{right:16px}.xm-toggle.xm-left{left:16px}',
+    '.xm-toggle.xm-inline{position:static;flex:0 0 auto;width:40px;height:40px;font-size:19px;box-shadow:none}',
     '@media print{.xm-layer,.xm-toggle{display:none!important}}'
   ].join('');
 
@@ -397,12 +402,28 @@
       });
     }
 
+    function avoidBars() {
+      // Bars pinned near the top of the window (sticky or fixed headers).
+      var bars = [];
+      if (opts.avoid) document.querySelectorAll(opts.avoid).forEach(function (n) {
+        var b = n.getBoundingClientRect();
+        if (b.height > 0 && b.top < window.innerHeight / 2) bars.push({ el: n, bottom: b.bottom });
+      });
+      return bars;
+    }
+
     function place() {
       raf = 0;
-      var vh = window.innerHeight;
+      var vh = window.innerHeight, bars = avoidBars();
       for (var i = 0; i < items.length; i++) {
         var it = items[i], r = it.el.getBoundingClientRect();
         var visible = getComputedStyle(it.el).visibility === 'visible' && r.width > 0 && r.height > 0 && r.bottom > -60 && r.top < vh + 60;
+        // Hide caps and hats that would draw over a sticky header (but not ones that sit in it).
+        if (visible && it.kind !== 'lights') {
+          for (var b = 0; b < bars.length; b++) {
+            if (!bars[b].el.contains(it.el) && r.top - 18 < bars[b].bottom) { visible = false; break; }
+          }
+        }
         it.node.style.display = visible ? '' : 'none';
         if (!visible) continue;
         if (it.kind === 'cap') {
@@ -430,6 +451,23 @@
     }
 
     function schedule() { if (!raf) raf = window.requestAnimationFrame(place); }
+
+    // Follow elements that move without scrolling (entrance animations, transitions):
+    // re-place every frame for a short while after an animation starts or ends.
+    var followUntil = 0, followRaf = 0;
+    function followFrame() {
+      followRaf = 0;
+      place();
+      if (Date.now() < followUntil) followRaf = window.requestAnimationFrame(followFrame);
+    }
+    function follow(ms) {
+      followUntil = Math.max(followUntil, Date.now() + ms);
+      if (!followRaf) followRaf = window.requestAnimationFrame(followFrame);
+    }
+    function onMotion(e) {
+      if (!layer.contains(e.target)) follow(e.type === 'animationend' || e.type === 'transitionend' ? 120 : 1500);
+    }
+    var MOTION_EVENTS = ['animationstart', 'animationend', 'transitionrun', 'transitionend'];
     var collectTimer = 0;
     function recollect() {
       if (collectTimer) return;
@@ -440,6 +478,8 @@
     collect();
     place();
     window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    MOTION_EVENTS.forEach(function (t) { document.addEventListener(t, onMotion, true); });
+    follow(1500); // the page's own entrance animations may already be running
     window.addEventListener('resize', schedule);
     if ('MutationObserver' in window) {
       mo = new MutationObserver(function (list) {
@@ -454,6 +494,8 @@
       refresh: function () { collect(); schedule(); },
       destroy: function () {
         if (raf) window.cancelAnimationFrame(raf);
+        if (followRaf) window.cancelAnimationFrame(followRaf);
+        MOTION_EVENTS.forEach(function (t) { document.removeEventListener(t, onMotion, true); });
         if (collectTimer) window.clearTimeout(collectTimer);
         window.removeEventListener('scroll', schedule, { capture: true });
         window.removeEventListener('resize', schedule);
@@ -494,12 +536,12 @@
     var motion = opts.respectReducedMotion && window.matchMedia
       ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var reduced = motion && motion.matches;
-    var timer, available = false, disposed = false;
+    var timer, available = false, disposed = false, inScope = true, scopeObserver = null;
     var layer = null, parts = [], toggleBtn = null;
     var handle;
 
     function mount() {
-      if (layer) return;
+      if (layer || !inScope) return;
       layer = el('div', 'xm-layer' + (reduced ? ' xm-reduced' : ''), { 'aria-hidden': 'true', 'data-xmas-mode': VERSION });
       layer.style.zIndex = String(opts.zIndex);
       document.body.appendChild(layer);
@@ -548,7 +590,26 @@
       if (layer) { unmount(); mount(); }
     }
 
+    function watchScope() {
+      var target = opts.scope && document.querySelector(opts.scope);
+      if (!target || !('IntersectionObserver' in window)) return;
+      // Count the area under a sticky header as off screen.
+      var top = 0;
+      if (opts.avoid) document.querySelectorAll(opts.avoid).forEach(function (n) {
+        var b = n.getBoundingClientRect();
+        if (b.top < window.innerHeight / 2) top = Math.max(top, Math.round(b.bottom));
+      });
+      var tr = target.getBoundingClientRect();
+      inScope = tr.bottom > top && tr.top < window.innerHeight;
+      scopeObserver = new IntersectionObserver(function (entries) {
+        inScope = entries[entries.length - 1].isIntersecting;
+        if (inScope && handle.enabled) mount(); else unmount();
+      }, { rootMargin: (-top) + 'px 0px 0px 0px' });
+      scopeObserver.observe(target);
+    }
+
     function hide() {
+      if (scopeObserver) { scopeObserver.disconnect(); scopeObserver = null; inScope = true; }
       available = handle.enabled = false;
       unmount();
       if (toggleBtn) { toggleBtn.remove(); toggleBtn = null; }
@@ -576,12 +637,17 @@
       if (!show) { hide(); return; }
       available = true;
       ensureStyles(opts.styles);
+      watchScope();
       if (opts.toggle) {
-        toggleBtn = el('button', 'xm-toggle ' + (opts.togglePosition === 'bottom-left' ? 'xm-left' : 'xm-right'), { type: 'button' });
+        var spot = opts.toggleIn && typeof opts.toggleIn === 'object' ? opts.toggleIn.before : opts.toggleIn;
+        var host = spot ? document.querySelector(spot) : null;
+        var floating = !host;
+        toggleBtn = el('button', 'xm-toggle ' + (floating ? (opts.togglePosition === 'bottom-left' ? 'xm-left' : 'xm-right') : 'xm-inline'), { type: 'button' });
         toggleBtn.textContent = '🎄';
-        toggleBtn.style.zIndex = String(opts.zIndex + 1);
         toggleBtn.addEventListener('click', handle.toggle);
-        document.body.appendChild(toggleBtn);
+        if (floating) { toggleBtn.style.zIndex = String(opts.zIndex + 1); document.body.appendChild(toggleBtn); }
+        else if (typeof opts.toggleIn === 'object') host.before(toggleBtn);
+        else host.appendChild(toggleBtn);
       }
       if (opts.persist === false || readPref() !== 'off') { handle.enabled = true; mount(); }
       sync();
@@ -594,7 +660,7 @@
     return handle;
   }
 
-  // <script src="xmas-mode.js" data-xmas-auto data-intensity="light"></script>
+  // <script src="xmas-mode.js" data-xmas-auto data-intensity="light">
   var me = document.currentScript;
   if (me && me.hasAttribute('data-xmas-auto')) {
     var ds = me.dataset, o = {};
@@ -605,6 +671,10 @@
     if (ds.lights) o.lights = ds.lights === 'false' ? false : (ds.lights === 'true' ? true : ds.lights);
     if (ds.snow) o.snow = ds.snow !== 'false';
     if (ds.styles) o.styles = ds.styles;
+    if (ds.toggleIn) o.toggleIn = ds.toggleIn;
+    if (ds.toggleBefore) o.toggleIn = { before: ds.toggleBefore };
+    if (ds.scope) o.scope = ds.scope;
+    if (ds.avoid) o.avoid = ds.avoid;
     if (ds.nonce || me.nonce) o.styles = o.styles === 'external' ? 'external' : { nonce: ds.nonce || me.nonce };
     init(o);
   }
