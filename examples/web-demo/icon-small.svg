@@ -1,0 +1,25 @@
+<!-- The CoachKova icon for small sizes (favicon, header). The same artwork as icon.svg without the shadow filter and bevel, which smear below about 64 px. Rounded corners, since browsers do not round them. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="64" height="64">
+  <defs>
+    <path id="kova-mark" d="M 240 240 L 396 240 L 396 492 L 648 240 L 784 240 L 784 376 L 456 704 L 536 704 L 620 620 L 784 620 L 784 784 L 240 784 Z" />
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#252830" /><stop offset="45%" stop-color="#15171C" /><stop offset="100%" stop-color="#0B0C0F" />
+    </linearGradient>
+    <radialGradient id="top-sheen" cx="50%" cy="0%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.11" /><stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.02" /><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ambient-glow" cx="50%" cy="52%" r="44%">
+      <stop offset="0%" stop-color="#FF5E00" stop-opacity="0.26" /><stop offset="60%" stop-color="#FF4500" stop-opacity="0.06" /><stop offset="100%" stop-color="#FF4500" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="orange-grad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FF9638" /><stop offset="42%" stop-color="#FF5E00" /><stop offset="100%" stop-color="#D93B00" />
+    </linearGradient>
+    <clipPath id="round"><rect width="1024" height="1024" rx="224" /></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1024" height="1024" fill="url(#bg-grad)" />
+    <rect width="1024" height="1024" fill="url(#top-sheen)" />
+    <rect width="1024" height="1024" fill="url(#ambient-glow)" />
+    <use href="#kova-mark" fill="url(#orange-grad)" />
+  </g>
+</svg>

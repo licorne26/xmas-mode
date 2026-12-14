@@ -1,120 +1,68 @@
 ---
 name: xmas-mode
-description: Add Christmas decorations to an app or website - falling snow, a string of lights, snow resting on cards and buttons, a Santa hat on the logo and an on/off switch - that turn themselves off after the season and never block taps or clicks. Works for websites (plain HTML, React, Next.js, Vue, Svelte, Astro, any framework) and native SwiftUI apps (iOS, macOS, visionOS), with porting notes for Jetpack Compose, Flutter and React Native. Use when the user says "make it festive", "add Christmas mode", "add snow to my app", "holiday theme", "圣诞主题", "加点圣诞装饰", "xmas-mode", or asks for seasonal decorations, even when Christmas is not named.
+description: Add optional, seasonal Christmas decorations to a website or app (圣诞主题、圣诞装饰、节日飘雪). Use for Christmas mode, festive lights, Santa hats or holiday snowfall in a UI. Includes Web and SwiftUI implementations and porting notes for Compose, Flutter and React Native.
 ---
 
 # xmas-mode
 
-Add a tasteful, temporary Christmas look to the user's project. The decorations are
-ready-made reference files; your job is to put them in the right place for this
-project, mark a few elements, and check the result.
+Decorate the existing interface with a small, reversible change. Keep the product's typography,
+colors and layout. Follow the requested scope, including requests for just one effect.
+For an unspecified Christmas theme, use Dec 1 through Jan 6 inclusive in local time,
+light snowfall on dense or bright screens, medium on spacious dark screens, and a remembered
+off switch. Use these defaults without a questionnaire. Clarify only consequential ambiguity,
+such as which app to modify in a monorepo.
 
-## Rules that always apply
+## Choose the integration
 
-- **Never block input.** Every decoration must ignore taps, clicks and the pointer
-  (`pointer-events: none`, `.allowsHitTesting(false)`). Check this before finishing.
-- **Temporary by default.** Decorations show from Dec 1 to Jan 6 (inclusive) unless the
-  user picks other dates. After that they disappear without a redeploy.
-- **The user's users can turn it off.** Keep the on/off switch (floating button on the
-  web, `XmasModeToggle` in a settings screen on SwiftUI). Their choice is remembered.
-- **Respect reduced motion.** Falling snow and twinkling stop when the OS asks for less
-  motion. Static decorations (lights, caps, hat) stay.
-- **Hidden from assistive tech.** All decorations are `aria-hidden` / `accessibilityHidden`.
-- **Small, removable change.** Copy one file, add a few lines. Do not restyle the app,
-  add dependencies, or touch unrelated code. Tell the user exactly which lines to delete
-  to remove it.
+Inspect the actual entry point, assets, target membership and any existing holiday layer.
+Update an existing installation in place. Copy only the matching implementation.
+Select one logo with space above it and one or two prominent surfaces. Leave text, navigation,
+payments, camera guides and important controls clear. Skip clipped or obscured targets.
 
-## Step 1: Look at the project
+### Web
 
-Find out, without asking when the code makes it clear:
+Copy [xmas-mode.js](references/web/xmas-mode.js) to a public asset path. For plain HTML
+load it once before the closing body tag, adjusting the path for subdirectory deployments.
 
-1. **Stack.** `package.json` (React / Next / Vue / Svelte / Astro / plain), `*.xcodeproj` or
-   `Package.swift` with SwiftUI, `build.gradle(.kts)` with Compose, `pubspec.yaml` (Flutter),
-   `react-native` in `package.json`. Plain `.html` files mean a static site.
-2. **Where the app's root is**: the root layout / `App` component / `index.html` /
-   `@main App` / `setContent`.
-3. **Candidates to decorate**: the logo (Santa hat), 2–6 prominent cards, panels or
-   primary buttons (snow caps), the header or nav bar (lights can hang under it).
-4. **Light or dark UI**, so you can check the snow is visible in both.
+```html
+<script src="/xmas-mode.js" data-xmas-auto data-intensity="light"></script>
+```
 
-Then ask the user only what you can't infer, in one short message, with defaults:
-dates (default Dec 1 – Jan 6), intensity (light / medium / heavy, default medium for
-dark UIs and light for light UIs), and whether to show the on/off button (default yes).
-If the user said "just do it", use the defaults.
+- For React, Next, Vue, Nuxt, Svelte or Astro use [frameworks.md](references/web/frameworks.md).
+  Use either auto-init or a single client mount with cleanup.
+- Mark the logo with `data-xmas-hat` and wide cards or buttons with `data-xmas-cap`.
+  Hang lights below a header with `data-lights=".site-header"`. Use a unique selector.
+- For more control, load the script without auto-init and call `XmasMode.init(options)`.
+  Options include `start` / `end` (MM-DD), `intensity` (light, medium, heavy), `snow` (boolean),
+  `lights` (boolean or selector), `caps` and `hat` (selector or false), `snowColor` and `zIndex`.
+  Disable unrequested effects. Use `refresh()` after layout shifts if needed.
+- If the floating tree covers another control, set `togglePosition: 'bottom-left'` or use
+  `toggle: false` with an accessible settings control wired to the handle's `toggle()`.
+  Check the site's style policy if injected CSS is blocked. Preserve the site's security settings.
 
-## Step 2: Add it
+### SwiftUI
 
-### Web (any framework)
+Add [XmasMode.swift](references/swiftui/XmasMode.swift) to the app target (iOS 16+, macOS 13+,
+visionOS). Apply `.xmasMode(intensity: .light)` once per root. Set `lights: false` to omit the
+garland. For static accents alone, omit the root modifier. Apply `.xmasHat()` or
+`.xmasSnowCap(cornerRadius: 16)` after clipping the host view. Match its radius.
+Place `XmasModeToggle()` in Settings. Pass the same custom `season:` to each modifier and
+the toggle. They share the preference but evaluate the calendar independently.
 
-Reference: `references/web/xmas-mode.js` (zero dependencies, 23 KB, 8 KB gzipped, UMD).
-Demo: `references/web/example.html`.
+### Other apps
 
-1. Copy `xmas-mode.js` into the project's static/public folder (e.g. `public/xmas-mode.js`)
-   or next to the source (e.g. `src/lib/xmas-mode.js`) if the project bundles everything.
-2. Mount it once, client-side only:
-   - **Static HTML**: before `</body>`:
-     `<script src="/xmas-mode.js" data-xmas-auto data-intensity="light"></script>`
-   - **React / Next.js (App Router)**: a small client component in the root layout. See
-     `references/web/frameworks.md` for React, Next.js, Vue, Svelte, Astro and Nuxt snippets.
-     Always `destroy()` on unmount so hot reload doesn't stack layers.
-3. Mark elements with attributes (no CSS changes needed):
-   - `data-xmas-hat` on the logo (an `<img>`, `<svg>` or wrapper with a fixed size).
-   - `data-xmas-cap` on 2–6 cards / panels / primary buttons near the top of key pages.
-     Don't cap every element: it looks cluttered. Skip tiny elements (< 60px wide).
-   - Lights hang along the top of the window by default. If the app has a sticky header,
-     pass `lights: 'header'` (any selector) so they hang under it instead of over it.
-4. Options for `XmasMode.init({...})`: `start`, `end` (`'MM-DD'`), `intensity`,
-   `snow`, `lights`, `caps`, `hat` (selectors or `false`), `toggle`, `togglePosition`
-   (`'bottom-right'` / `'bottom-left'`), `snowColor`, `zIndex`, `force`.
-   It returns `{ enable, disable, toggle, refresh, destroy, isInSeason, enabled }`.
-   Call `refresh()` after a client-side route change if caps don't appear on the new page
-   (a MutationObserver usually catches it on its own).
-5. If the floating button would cover something important (a chat widget, a FAB), move it
-   with `togglePosition: 'bottom-left'`, or set `toggle: false` and wire `xmas.toggle()`
-   to an existing settings menu item.
+For Jetpack Compose, Flutter or React Native see [porting.md](references/porting.md).
+These require a native implementation. Reuse existing drawing and storage libraries.
 
-### SwiftUI (iOS 16+, macOS 13+, visionOS)
+## Verify and hand off
 
-Reference: `references/swiftui/XmasMode.swift` (one file, no assets). Builds clean in
-Swift 6 language mode.
-
-1. Copy `XmasMode.swift` into the app target (add it to the Xcode project / target
-   membership, or into the package's sources).
-2. On the root view in the `App`: `ContentView().xmasMode()`
-   (`intensity: .light | .medium | .heavy`, `lights: Bool`, `season: XmasSeason`).
-3. `.xmasHat()` on the logo or avatar view; `.xmasSnowCap(cornerRadius:)` on 2–4 cards or
-   prominent buttons. Match `cornerRadius` to the view's own corner radius.
-4. Put `XmasModeToggle()` in the settings screen's `Form` (it hides itself out of season).
-5. To preview on any date: add the launch argument `-xmasMode on` to the scheme, or use
-   `.xmasMode(force: true)` / `.xmasHat(force: true)` inside a `#Preview` only. Never ship
-   `force: true`.
-
-### Jetpack Compose, Flutter, React Native
-
-No ready-made file yet. Port the SwiftUI version, which is built to be portable: snow
-positions are a pure function of time (no per-frame state), drawn in one canvas. See
-`references/porting.md` for the mapping (Canvas, frame clock, hit-testing, reduced motion,
-storage) on each platform. Keep the same rules, dates and defaults.
-
-## Step 3: Check it
-
-Do not finish without checking in the real app:
-
-- **Web**: open the app with `?xmas=on` (forces the decorations on any date) in a browser.
-  Check: snow falls and is visible on the actual background; caps sit on the marked
-  elements and follow them on scroll and resize; the hat sits on the logo corner; a
-  button under the snow is still clickable; the 🎄 button turns everything off and the
-  choice survives a reload; no console errors. Check `?xmas=off` shows nothing.
-- **SwiftUI**: build and run in the simulator. Check: snow and lights over the UI in light
-  and dark mode, caps and hat placed right, a button under the snow still responds,
-  the settings toggle fades decorations out and in.
-- Out of season (default dates) nothing renders and nothing runs: the web script returns
-  before touching the DOM; the SwiftUI modifiers render only the content.
-
-Take a screenshot for the user. It's also the image they'll want to share.
-
-## Step 4: Tell the user
-
-Say in a few lines: what was added and where (file paths), the dates it shows, how their
-users turn it off, how to preview it (`?xmas=on` / `-xmasMode on`), and how to remove it
-(the copied file plus the lines you added).
+- Preview with `?xmas=on` or the launch argument `-xmasMode on`. These open the date window
+  but respect a saved opt-out. Re-enable with the switch. Test `off` as well. Keep forced
+  dates out of production.
+- Check bright and dark backgrounds, small screens and scrolling. Tap through decorations,
+  test keyboard focus, and verify only the switch is exposed to assistive technology.
+  Reduced Motion should leave static accents with no snowfall or blinking.
+- Toggle off, reload or relaunch and confirm the preference sticks. Check repeated navigation
+  for duplicate layers. If the target cannot run here, run available checks and say what remains.
+- Report changed files, dates, preview, switch location and how to remove the mount, marks and
+  copied file. Include a preview when possible using sample data.

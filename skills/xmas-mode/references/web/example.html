@@ -1,43 +1,29 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>xmas-mode web demo</title>
+<title>xmas-mode · Web preview</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, sans-serif; background: #f6f7f9; color: #15181d; }
-  body.dark { background: #0f141b; color: #e8edf3; }
-  header { display: flex; align-items: center; gap: 12px; padding: 54px 28px 18px; }
-  .logo { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg,#6b5bff,#2fb3ff); display: grid; place-items: center; color: #fff; font-weight: 700; }
-  header h1 { font-size: 20px; margin: 0; flex: 1; }
-  main { max-width: 960px; margin: 0 auto; padding: 12px 28px 80px; display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 14px; padding: 20px; }
-  body.dark .card { background: #17202b; border-color: #263241; }
-  .card h2 { margin: 0 0 6px; font-size: 17px; }
-  .card p { margin: 0 0 14px; opacity: .75; font-size: 14px; }
-  button.primary { background: #2f7d4f; color: #fff; border: 0; border-radius: 9px; padding: 9px 16px; font: inherit; cursor: pointer; }
-  .wide { grid-column: 1 / -1; height: 900px; }
+  body { margin: 0; background: #101114; color: white; font: 1rem/1.6 system-ui; }
+  main { max-width: 32rem; margin: 15vh auto; padding: 2rem; }
+
+  button { padding: .8rem 1.4rem; border: 0; border-radius: 1rem; font: inherit; cursor: pointer; }
 </style>
-</head>
-<body>
-  <header>
-    <div class="logo" data-xmas-hat>X</div>
-    <h1>Acme Dashboard</h1>
-    <button class="primary" id="theme" data-xmas-cap>Toggle dark</button>
-  </header>
-  <main>
-    <section class="card" data-xmas-cap><h2>Revenue</h2><p>Snow sits on top of this card and follows it when you scroll.</p><button class="primary" data-xmas-cap>Open report</button></section>
-    <section class="card" data-xmas-cap><h2>Users</h2><p>Clicks still go through: the decorations ignore the pointer.</p><button class="primary" onclick="this.textContent='Clicked ✓'">Click me</button></section>
-    <section class="card" data-xmas-cap><h2>Settings</h2><p>The 🎄 button in the corner turns everything off and remembers it.</p></section>
-    <section class="card wide"><h2>Long content</h2><p>Scroll to check that caps track their elements.</p></section>
-  </main>
-  <script src="xmas-mode.js"></script>
-  <script>
-    var xmas = XmasMode.init({ force: true, intensity: 'medium' });
-    document.getElementById('theme').onclick = function () {
-      document.body.classList.toggle('dark');
-    };
-  </script>
-</body>
+<main>
+  <h1><span style="display:inline-block" data-xmas-hat>❄</span> xmas-mode</h1>
+  <p>Standalone preview. Tap the button to check that snow lets clicks through.</p>
+  <button type="button" data-xmas-cap>Test click</button>
+</main>
+<script src="xmas-mode.js"></script>
+<script>
+  // Preserve old repository bookmarks. An installed skill can run on its own.
+  const demo = new URL('../../../../examples/web-demo/index.html', location.href);
+  demo.search = location.search;
+  demo.hash = location.hash;
+  const probe = new Image();
+  probe.onload = () => location.replace(demo.href);
+  probe.onerror = () => XmasMode.init({force: true});
+  probe.src = new URL('icon-small.svg', demo).href;
+  document.querySelector('button').onclick = event => { event.currentTarget.textContent = 'Click received ✓'; };
+</script>
 </html>

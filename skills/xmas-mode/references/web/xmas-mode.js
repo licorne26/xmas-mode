@@ -64,7 +64,8 @@
     try {
       var v = new URLSearchParams(window.location.search).get('xmas');
       if (v === null) return undefined;
-      return !(v === 'off' || v === '0' || v === 'false');
+      if (['off', '0', 'false'].includes(v)) return false;
+      if (['on', '1', 'true'].includes(v)) return true;
     } catch (_) { return undefined; }
   }
 
@@ -73,10 +74,6 @@
   }
   function writePref(v) {
     try { window.localStorage.setItem(STORAGE_KEY, v); } catch (_) {}
-  }
-
-  function prefersReducedMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
   function el(tag, cls, attrs) {
@@ -135,7 +132,7 @@
     '.xm-bulb{animation:xm-twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}',
     '@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.35}}',
     '.xm-reduced .xm-bulb{animation:none}',
-    '.xm-toggle{position:fixed;bottom:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);',
+    '.xm-toggle{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);',
     'background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);',
     'box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;line-height:1;cursor:pointer;padding:0;',
     'display:flex;align-items:center;justify-content:center;transition:transform .15s ease,opacity .15s ease}',
@@ -234,7 +231,7 @@
     resize();
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVis);
-    start();
+    onVis();
 
     return {
       destroy: function () {
@@ -302,8 +299,8 @@
 
   function buildCap(width, seed) {
     var r = rng(seed);
-    var over = 3, W = width + over * 2;
-    var H = Math.max(10, Math.min(18, width * 0.07));
+    var over = -Math.min(16, width * 0.06), W = width + over * 2;
+    var H = Math.max(8, Math.min(14, width * 0.055));
     var bumps = Math.max(2, Math.round(W / 22));
     var step = W / bumps;
     var base = H + 3; // overlaps the element's top edge by 3px
@@ -330,7 +327,7 @@
     g.appendChild(svg('stop', { offset: '100%', 'stop-color': '#d3e0ee' }));
     var defs = svg('defs'); defs.appendChild(g); s.appendChild(defs);
     s.appendChild(svg('path', { d: d, fill: 'url(#' + id + ')', stroke: 'rgba(120,148,182,.55)', 'stroke-width': '1', 'stroke-linejoin': 'round' }));
-    return { node: s, height: base, over: over };
+    return { node: s, height: H, over: over };
   }
 
   function buildHat() {
@@ -350,7 +347,7 @@
   }
 
   function Tracker(layer, opts) {
-    var items = [], raf = 0, ro = null, mo = null;
+    var nextSeed = 1, items = [], raf = 0, ro = null, mo = null;
 
     function collect() {
       var want = [];
@@ -360,15 +357,18 @@
       // Drop items whose element left the page.
       items = items.filter(function (it) {
         var keep = want.some(function (w) { return w.el === it.el && w.kind === it.kind; });
-        if (!keep) it.node.remove();
+        if (!keep) {
+          it.node.remove();
+          if (ro && !want.some(function (w) { return w.el === it.el; })) ro.unobserve(it.el);
+        }
         return keep;
       });
-      want.forEach(function (w, i) {
+      want.forEach(function (w) {
         if (items.some(function (it) { return it.el === w.el && it.kind === w.kind; })) return;
         var node = el('div', w.kind === 'hat' ? 'xm-hat' : (w.kind === 'lights' ? 'xm-lights' : 'xm-cap'), { 'aria-hidden': 'true' });
         if (w.kind === 'hat') node.appendChild(buildHat());
         layer.appendChild(node);
-        var it = { el: w.el, kind: w.kind, node: node, width: -1, seed: 1 + i * 7919 };
+        var it = { el: w.el, kind: w.kind, node: node, width: -1, seed: nextSeed++ * 7919 };
         items.push(it);
         if (ro) ro.observe(w.el);
       });
@@ -379,7 +379,7 @@
       var vh = window.innerHeight;
       for (var i = 0; i < items.length; i++) {
         var it = items[i], r = it.el.getBoundingClientRect();
-        var visible = r.width > 0 && r.height > 0 && r.bottom > -60 && r.top < vh + 60;
+        var visible = getComputedStyle(it.el).visibility === 'visible' && r.width > 0 && r.height > 0 && r.bottom > -60 && r.top < vh + 60;
         it.node.style.display = visible ? '' : 'none';
         if (!visible) continue;
         if (it.kind === 'cap') {
@@ -424,7 +424,7 @@
           if (!layer.contains(list[i].target)) { recollect(); return; }
         }
       });
-      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-xmas-cap', 'data-xmas-hat', 'class'] });
+      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-xmas-cap', 'data-xmas-hat', 'class', 'hidden', 'id'] });
     }
 
     return {
@@ -467,12 +467,11 @@
     for (var j in (userOpts || {})) if (userOpts[j] !== undefined) opts[j] = userOpts[j];
 
     var override = urlOverride();
-    var inSeason = override !== undefined ? override
-      : (opts.force !== undefined ? !!opts.force : isInSeason(opts));
-    if (!inSeason) return SSR_HANDLE;
-
-    injectStyle();
-    var reduced = opts.respectReducedMotion && prefersReducedMotion();
+    var fixed = override !== undefined ? override : opts.force;
+    var motion = opts.respectReducedMotion && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduced = motion && motion.matches;
+    var timer, available = false, disposed = false;
     var layer = null, parts = [], toggleBtn = null;
     var handle;
 
@@ -496,7 +495,7 @@
       if (toggleBtn) {
         toggleBtn.setAttribute('aria-pressed', String(handle.enabled));
         toggleBtn.title = handle.enabled ? 'Turn off Christmas decorations' : 'Turn on Christmas decorations';
-        toggleBtn.setAttribute('aria-label', toggleBtn.title);
+        toggleBtn.setAttribute('aria-label', 'Christmas decorations');
       }
     }
 
@@ -504,18 +503,56 @@
       version: VERSION,
       enabled: false,
       isInSeason: function () { return isInSeason(opts); },
-      enable: function () { writePref('on'); handle.enabled = true; mount(); sync(); },
-      disable: function () { writePref('off'); handle.enabled = false; unmount(); sync(); },
+      enable: function () { if (!available) return; writePref('on'); handle.enabled = true; mount(); sync(); },
+      disable: function () { if (!available) return; writePref('off'); handle.enabled = false; unmount(); sync(); },
       toggle: function () { handle.enabled ? handle.disable() : handle.enable(); },
       refresh: function () { parts.forEach(function (p) { if (p.refresh) p.refresh(); }); },
       destroy: function () {
-        unmount();
-        if (toggleBtn) { toggleBtn.remove(); toggleBtn = null; }
+        if (disposed) return;
+        disposed = true;
+        document.removeEventListener('DOMContentLoaded', start);
+        document.removeEventListener('visibilitychange', checkDate);
+        window.removeEventListener('pageshow', checkDate);
+        window.clearTimeout(timer);
+        if (motion) motion.removeEventListener('change', updateMotion);
+        hide();
         if (active === handle) active = null;
       }
     };
 
+    function updateMotion() {
+      reduced = motion.matches;
+      if (layer) { unmount(); mount(); }
+    }
+
+    function hide() {
+      available = handle.enabled = false;
+      unmount();
+      if (toggleBtn) { toggleBtn.remove(); toggleBtn = null; }
+    }
+
     function start() {
+      if (motion) motion.addEventListener('change', updateMotion);
+      if (fixed === undefined) {
+        document.addEventListener('visibilitychange', checkDate);
+        window.addEventListener('pageshow', checkDate);
+      }
+      checkDate();
+    }
+
+    function checkDate() {
+      if (disposed) return;
+      if (fixed === undefined) {
+        window.clearTimeout(timer);
+        var now = new Date();
+        var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        timer = window.setTimeout(checkDate, midnight - now + 50);
+      }
+      var show = fixed === undefined ? isInSeason(opts) : !!fixed;
+      if (show === available) return;
+      if (!show) { hide(); return; }
+      available = true;
+      injectStyle();
       if (opts.toggle) {
         toggleBtn = el('button', 'xm-toggle ' + (opts.togglePosition === 'bottom-left' ? 'xm-left' : 'xm-right'), { type: 'button' });
         toggleBtn.textContent = '🎄';
@@ -527,10 +564,10 @@
       sync();
     }
 
+    active = handle;
     if (document.body) start();
     else document.addEventListener('DOMContentLoaded', start, { once: true });
 
-    active = handle;
     return handle;
   }
 

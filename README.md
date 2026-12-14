@@ -1,16 +1,18 @@
 # 🎄 xmas-mode
 
-**Christmas mode for your app *and* your website: one agent skill.**
-Type `/xmas-mode` in Claude Code (or ask Codex / any agent that reads `SKILL.md`), and it
-adds falling snow, a string of lights, snow resting on your cards and a Santa hat on your
-logo. It works on **websites and native SwiftUI apps**, never blocks a tap, and turns itself
-off after Jan 6.
+Add a Christmas theme to a website or SwiftUI app with one agent skill.
+Snow falls, lights twinkle and a tiny Santa hat lands on your logo.
+Visitors can switch it off. The season ends automatically after January 6.
 
 <p align="center">
-  <img src="docs/ios-demo.gif" width="250" alt="SwiftUI app with snow falling, lights along the top, snow caps on cards and a Santa hat on the logo">
-  &nbsp;
-  <img src="docs/web-demo.gif" width="520" alt="Web dashboard with falling snow, lights, snow caps on cards and buttons, and a Santa hat on the logo">
+  <a href="https://coachkova.com/"><img src="docs/web-demo.gif" width="70%" alt="CoachKova website with snow on the phone and early access button"></a>
+  <a href="https://coachkova.com/"><img src="docs/ios-demo.gif" width="20%" alt="CoachKova camera coach preview with a Santa hat and lights in SwiftUI"></a>
 </p>
+
+**Featured demo · [CoachKova](https://coachkova.com/)** plans home workouts and uses your
+iPhone camera to count reps and check form. The web demo adapts its homepage. The SwiftUI
+demo frames a real app screenshot with native controls. Neither demo needs camera access.
+The installable skill contains no CoachKova assets or links.
 
 ## Install
 
@@ -18,82 +20,78 @@ off after Jan 6.
 npx skills@latest add licorne26/xmas-mode -g
 ```
 
-Or copy `skills/xmas-mode` into `~/.claude/skills/` (Claude Code) or `~/.agents/skills/`.
+Or copy [skills/xmas-mode](skills/xmas-mode) into `~/.agents/skills/` or `~/.claude/skills/`.
+In your project, invoke `$xmas-mode` in Codex or `/xmas-mode` in Claude Code. Try asking for
+“Light snow, a hat on the logo and lights under the header” or “给首页加一点圣诞装饰，保留原来的配色”。
 
-Then, in your project:
+## Run the examples
 
-```text
-/xmas-mode
+From the repository root, open [the web demo](examples/web-demo/index.html) directly in a
+browser. Use **Light mode** to change the background and the tree to switch decorations on
+or off. For iOS, run the following with XcodeGen and Xcode installed, then select an iPhone
+simulator and press Run. Tap the sliders to open settings.
+
+```bash
+cd examples/swiftui-demo
+xcodegen generate
+open XmasDemo.xcodeproj
 ```
 
-or just *"make my app festive"*. The agent works out your stack, copies one file, marks your
-logo and a few cards, then runs the app to check it.
+Both examples bypass the calendar for year-round preview. The light variants demonstrate
+contrast on a bright surface. CoachKova's original site uses a dark background.
 
-## What your users get
-
-| | Web | SwiftUI |
+| | Dark | Light |
 |---|---|---|
-| ❄️ Falling snow with depth, wind and sway | ✅ canvas | ✅ `Canvas` + `TimelineView` |
-| 💡 Twinkling string of lights | ✅ top of window or under your header | ✅ under the status bar |
-| 🏔️ Snow resting on cards and buttons | ✅ `data-xmas-cap`, follows scroll | ✅ `.xmasSnowCap()` |
-| 🎅 Santa hat on the logo | ✅ `data-xmas-hat` | ✅ `.xmasHat()` |
-| 🔘 On/off switch, remembered | ✅ floating 🎄 button | ✅ `XmasModeToggle()` for Settings |
+| Web | [![Dark website](docs/web-dark.png)](docs/web-dark.png) | [![Light website](docs/web-light.png)](docs/web-light.png) |
+| SwiftUI | <img src="docs/ios-dark.png" width="195" alt="Dark iOS preview"> | <img src="docs/ios-light.png" width="195" alt="Light iOS preview"> |
 
-## Why it's safe to ship
+## Integrate by hand
 
-- **Turns itself off.** Shows Dec 1 to Jan 6 by default, checked on the device. No redeploy in January.
-- **Never in the way.** Decorations ignore taps and clicks, and are hidden from screen readers.
-- **Respects Reduce Motion.** No falling snow or twinkling when the OS asks for less motion.
-- **Light and dark aware.** Snow switches to a soft blue-grey on light backgrounds so you can see it.
-- **Tiny and dependency-free.** Web: one 8 KB (gzipped) file, pauses in background tabs and thins
-  itself out on slow devices. SwiftUI: one Swift file, no assets, Swift 6 clean. Snow is a pure
-  function of time, so there is no per-frame state.
-- **Easy to remove.** One file and a couple of lines.
+### Web
 
-## Use without an agent
-
-**Web:**
+Copy [xmas-mode.js](skills/xmas-mode/references/web/xmas-mode.js) into your public directory.
+Add attributes to existing elements and load the script once.
 
 ```html
-<script src="xmas-mode.js" data-xmas-auto data-intensity="light"></script>
-<img src="logo.svg" data-xmas-hat>
+<img src="/logo.svg" data-xmas-hat alt="Home">
 <div class="card" data-xmas-cap>…</div>
+<script src="/xmas-mode.js" data-xmas-auto data-intensity="light"></script>
 ```
 
-```js
-const xmas = XmasMode.init({ intensity: 'medium', lights: 'header', start: '12-01', end: '01-06' });
-xmas.destroy();
-```
+For manual mounting, omit `data-xmas-auto` and call
+`const xmas = XmasMode.init({ lights: 'header', intensity: 'light' })`.
+Call `xmas.destroy()` on unmount. See [framework examples](skills/xmas-mode/references/web/frameworks.md)
+for React, Next.js, Vue, Nuxt, SvelteKit and Astro.
 
-Preview on any date with `?xmas=on`. React, Next.js, Vue, Svelte and Astro snippets are in
-[`frameworks.md`](skills/xmas-mode/references/web/frameworks.md).
+### SwiftUI
 
-**SwiftUI** (iOS 16+, macOS 13+, visionOS): add [`XmasMode.swift`](skills/xmas-mode/references/swiftui/XmasMode.swift) to your target.
+Add [XmasMode.swift](skills/xmas-mode/references/swiftui/XmasMode.swift) to your target
+(iOS 16+, macOS 13+, visionOS). Apply the pieces where they belong.
 
 ```swift
-WindowGroup { ContentView().xmasMode() }   // snow + lights
+WindowGroup { ContentView().xmasMode() }
 Image("logo").xmasHat()
 CardView().xmasSnowCap(cornerRadius: 16)
 Form { XmasModeToggle() }
 ```
 
-Preview on any date with the launch argument `-xmasMode on`.
+For custom dates, pass the same `season:` to all four. For Jetpack Compose, Flutter and
+React Native, start with the [porting notes](skills/xmas-mode/references/porting.md).
 
-**Jetpack Compose, Flutter, React Native:** the agent ports the SwiftUI version using
-[`porting.md`](skills/xmas-mode/references/porting.md). Ready-made files are welcome as PRs!
+## Behavior
 
-## Try the demos
+- **Calendar** · December 1 through January 6 inclusive, local time. Preview outside the
+  season with `?xmas=on` or the launch argument `-xmasMode on`. Use `off` to hide everything.
+  A saved opt-out still applies during previews.
+- **Accessibility** · Decoration layers ignore input and stay hidden from screen readers.
+  Reduce Motion leaves static lights, caps and hats. Keep the switch clear of other controls.
+- **Performance** · One dependency-free file per platform. Web snow pauses in hidden tabs.
+  SwiftUI draws snow in one Canvas at up to 30 fps.
+- **Removal** · Remove the script or root modifier, element marks, settings switch and copied file.
 
-```bash
-cd skills/xmas-mode/references/web && python3 -m http.server   # open /example.html
-cd examples/swiftui-demo && xcodegen && open XmasDemo.xcodeproj
-```
-
-| Light | Dark |
-|---|---|
-| ![](docs/ios-light.png) | ![](docs/ios-dark.png) |
-| ![](docs/web-light.png) | ![](docs/web-dark.png) |
+For the web regression checks, install Python Playwright and its Chromium browser, then run
+`python3 tests/web.py`.
 
 ## License
 
-MIT. Merry Christmas! 🎁
+[MIT](LICENSE) for the code. CoachKova branding and product imagery are demo materials.

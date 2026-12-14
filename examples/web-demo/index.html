@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoachKova · xmas-mode demo</title>
+<link rel="stylesheet" href="hero.css">
+<header class="top">
+  <a class="brand" href="https://coachkova.com/">
+    <img data-xmas-hat src="icon-small.svg" alt="" width="32" height="32">CoachKova
+  </a>
+  <button type="button" id="theme" aria-pressed="false">Light mode</button>
+  <a class="button small" href="https://coachkova.com/#join">Join the beta</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>A coach that watches <span class="glow">every rep.</span></h1>
+      <p class="lead">Prop your iPhone up, start a set, and CoachKova trains with you, guiding you through every rep.</p>
+      <div class="cta">
+        <a class="button" data-xmas-cap href="https://coachkova.com/#join">Get early access</a>
+        <a class="button ghost" href="https://coachkova.com/#features">See what it does</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <div class="phone side before"><img src="promo-1-720.webp" alt=""></div>
+      <div class="phone main" data-xmas-cap><img src="promo-2-720.webp" alt="CoachKova counting squat reps and showing a live form cue"></div>
+      <div class="phone side after"><img src="promo-3-720.webp" alt=""></div>
+    </div>
+  </section>
+</main>
+<script src="../../skills/xmas-mode/references/web/xmas-mode.js"></script>
+<script>
+  const theme = document.querySelector('#theme');
+  theme.onclick = () => {
+    theme.setAttribute('aria-pressed', document.documentElement.classList.toggle('light'));
+  };
+  XmasMode.init({force: true, lights: '.top'});
+</script>
+</html>

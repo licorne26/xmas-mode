@@ -17,13 +17,38 @@ import SwiftUI
 
 // MARK: - Season & switches
 
+private extension Calendar {
+    static var xmasLocal: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }
+}
+
+// Observe the day even while decorations are hidden, including after suspension.
+private struct Seasonal<Content: View>: View {
+    let season: XmasSeason
+    let force: Bool?
+    @ViewBuilder let content: () -> Content
+    @Environment(\.scenePhase) private var phase
+    @State private var date = Date()
+
+    var body: some View {
+        Group {
+            if XmasMode.isInSeason(season, force: force, date: date) { content() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in date = Date() }
+        .onChange(of: phase) { phase in if phase == .active { date = Date() } }
+    }
+}
+
 struct XmasSeason: Sendable {
     var startMonth = 12, startDay = 1
     var endMonth = 1, endDay = 6      // inclusive, wraps over New Year
 
     static let standard = XmasSeason()
 
-    func contains(_ date: Date = Date(), calendar: Calendar = .current) -> Bool {
+    func contains(_ date: Date = Date(), calendar: Calendar = .xmasLocal) -> Bool {
         let c = calendar.dateComponents([.month, .day], from: date)
         let now = (c.month ?? 1) * 100 + (c.day ?? 1)
         let s = startMonth * 100 + startDay, e = endMonth * 100 + endDay
@@ -90,23 +115,25 @@ private struct XmasModeModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay {
-            if enabled && XmasMode.isInSeason(season, force: force) {
-                ZStack(alignment: .top) {
-                    if !reduceMotion {
-                        SnowfallView(intensity: intensity).ignoresSafeArea()
+            if enabled {
+                Seasonal(season: season, force: force) {
+                    ZStack(alignment: .top) {
+                        if !reduceMotion {
+                            SnowfallView(intensity: intensity).ignoresSafeArea()
+                        }
+                        if lights {
+                            GarlandView(animated: !reduceMotion)
+                                .frame(height: 30)
+                                .frame(maxHeight: .infinity, alignment: .top)
+                        }
                     }
-                    if lights {
-                        GarlandView(animated: !reduceMotion)
-                            .frame(height: 30)
-                            .frame(maxHeight: .infinity, alignment: .top)
-                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
                 }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.35), value: enabled)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: enabled)
     }
 }
 
@@ -117,16 +144,18 @@ private struct XmasHatModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .topLeading) {
-            if enabled && XmasMode.isInSeason(season, force: force) {
-                GeometryReader { geo in
-                    let size = min(72, max(20, geo.size.height * 0.95))
-                    SantaHatView()
-                        .frame(width: size, height: size * 0.92)
-                        .rotationEffect(.degrees(-16))
-                        .offset(x: -size * 0.3, y: -size * 0.58)
+            if enabled {
+                Seasonal(season: season, force: force) {
+                    GeometryReader { geo in
+                        let size = min(72, max(20, geo.size.height * 0.95))
+                        SantaHatView()
+                            .frame(width: size, height: size * 0.92)
+                            .rotationEffect(.degrees(-16))
+                            .offset(x: -size * 0.3, y: -size * 0.58)
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
             }
         }
     }
@@ -140,23 +169,26 @@ private struct XmasCapModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .top) {
-            if enabled && XmasMode.isInSeason(season, force: force) {
-                GeometryReader { geo in
-                    let h = min(18, max(10, geo.size.width * 0.07))
-                    SnowCapShape(seed: UInt64(geo.size.width.rounded()) &* 2_654_435_761)
-                        .fill(LinearGradient(colors: [.white, Color(white: 0.97), Color(red: 0.83, green: 0.88, blue: 0.94)],
-                                             startPoint: .top, endPoint: .bottom))
-                        .overlay(
-                            SnowCapShape(seed: UInt64(geo.size.width.rounded()) &* 2_654_435_761)
-                                .stroke(Color(red: 0.47, green: 0.58, blue: 0.71).opacity(0.5), lineWidth: 0.8)
-                        )
-                        .shadow(color: Color(red: 0.12, green: 0.2, blue: 0.3).opacity(0.25), radius: 1.5, y: 1.5)
-                        .frame(width: geo.size.width + 6, height: h + 7)
-                        .offset(x: -3, y: -h)
+            if enabled {
+                Seasonal(season: season, force: force) {
+                    GeometryReader { geo in
+                        let h = min(14, max(8, geo.size.width * 0.055))
+                        let inset = min(geo.size.width / 4, max(0, cornerRadius) * 0.62)
+                        SnowCapShape(seed: UInt64(geo.size.width.rounded()) &* 2_654_435_761)
+                            .fill(LinearGradient(colors: [.white, Color(white: 0.97), Color(red: 0.83, green: 0.88, blue: 0.94)],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .overlay(
+                                SnowCapShape(seed: UInt64(geo.size.width.rounded()) &* 2_654_435_761)
+                                    .stroke(Color(red: 0.47, green: 0.58, blue: 0.71).opacity(0.5), lineWidth: 0.8)
+                            )
+                            .shadow(color: Color(red: 0.12, green: 0.2, blue: 0.3).opacity(0.25), radius: 1.5, y: 1.5)
+                            .frame(width: geo.size.width - 2 * inset, height: h + 7)
+                            .offset(x: inset, y: -h)
+                    }
+                    .frame(height: 0, alignment: .top)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
-                .frame(height: 0, alignment: .top)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
             }
         }
     }
@@ -172,7 +204,7 @@ struct XmasModeToggle: View {
     @AppStorage(XmasMode.enabledKey) private var enabled = true
 
     var body: some View {
-        if XmasMode.isInSeason(season, force: force) {
+        Seasonal(season: season, force: force) {
             Toggle(isOn: $enabled) { Label(title, systemImage: "snowflake") }
         }
     }
@@ -192,7 +224,7 @@ struct SnowfallView: View {
         let fill = light ? Color(red: 0.76, green: 0.83, blue: 0.91) : .white
         let edge = Color(red: 0.35, green: 0.45, blue: 0.59).opacity(0.45)
 
-        TimelineView(.animation) { timeline in
+        TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
             Canvas { ctx, size in
                 let t = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400)
                 let travelY = size.height + 20, travelX = size.width + 20
@@ -375,7 +407,7 @@ struct SeededRandom {
                 HStack(spacing: 12) {
                     RoundedRectangle(cornerRadius: 10).fill(.blue.gradient)
                         .frame(width: 44, height: 44).xmasHat(force: true)
-                    Text("Acme").font(.title2.bold())
+                    Text("Preview").font(.title2.bold())
                 }
                 .padding(.vertical, 8)
             }

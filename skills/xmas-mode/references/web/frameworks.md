@@ -1,91 +1,96 @@
-# Mounting xmas-mode.js in web frameworks
+# Client mounting
 
-Mount once, on the client, at the app root. Always clean up on unmount.
+Serve the file as a classic script. It exposes `window.XmasMode` and has no ESM default
+export. Adjust the public path for the app's base URL. Choose one pattern.
 
-## React (Vite, CRA)
+## Static shell, Vite, Vue, SvelteKit, Astro or Nuxt
+
+For a persistent document, a single tag before the closing body in the HTML shell is enough.
+Use the framework's global script configuration when it owns the shell (e.g. Nuxt app.head).
+For Astro add `is:inline` to the external script.
+
+```html
+<script src="/xmas-mode.js" data-xmas-auto data-intensity="light"></script>
+```
+
+If navigation replaces the body (e.g. Astro ClientRouter), load the script once without
+auto-init in the head and use the router's lifecycle. For Astro put this in the shared layout.
+
+```html
+<script is:inline src="/xmas-mode.js"></script>
+<script>
+  let handle;
+  document.addEventListener('astro:before-swap', () => handle?.destroy());
+  document.addEventListener('astro:page-load', () => {
+    handle = window.XmasMode.init({ intensity: 'light' });
+  });
+</script>
+```
+
+## Component lifecycle
+
+Load a classic `<script src="/xmas-mode.js"></script>` before the client bundle, without
+async or auto-init. Mount once at the root. The following examples use JavaScript.
 
 ```jsx
-// src/XmasMode.jsx
+// React
 import { useEffect } from 'react';
-import XmasMode from './lib/xmas-mode.js'; // copied file
-
-export default function XmasModeMount(props) {
+export default function Christmas() {
   useEffect(() => {
-    const xmas = XmasMode.init({ intensity: 'light', ...props });
-    return () => xmas.destroy();
+    const handle = window.XmasMode.init({ intensity: 'light' });
+    return () => handle.destroy();
   }, []);
   return null;
 }
-// In App.jsx: <XmasModeMount />
 ```
 
-## Next.js (App Router)
-
-Put the file in `public/xmas-mode.js` and load it from a client component so it never runs on the server:
-
-```tsx
-// app/xmas-mode.tsx
-'use client';
-import { useEffect } from 'react';
-
-declare global { interface Window { XmasMode?: any } }
-
-export default function XmasMode() {
-  useEffect(() => {
-    let xmas: any;
-    const s = document.createElement('script');
-    s.src = '/xmas-mode.js';
-    s.onload = () => { xmas = window.XmasMode?.init({ intensity: 'light', lights: 'header' }); };
-    document.body.appendChild(s);
-    return () => { xmas?.destroy(); s.remove(); };
-  }, []);
-  return null;
-}
-// app/layout.tsx: render <XmasMode /> inside <body>.
-```
-
-Pages Router: same component, rendered in `pages/_app.tsx`.
-
-## Vue 3 / Nuxt
-
-```vue
-<!-- components/XmasMode.client.vue (Nuxt) or XmasMode.vue (Vue) -->
-<script setup>
+```js
+// Vue 3 / Nuxt, inside setup
 import { onMounted, onBeforeUnmount } from 'vue';
-import XmasMode from '~/lib/xmas-mode.js';
-let xmas;
-onMounted(() => { xmas = XmasMode.init({ intensity: 'light' }); });
-onBeforeUnmount(() => xmas && xmas.destroy());
-</script>
-<template><span hidden /></template>
+let handle;
+onMounted(() => { handle = window.XmasMode.init({ intensity: 'light' }); });
+onBeforeUnmount(() => handle?.destroy());
 ```
 
-## Svelte / SvelteKit
-
-```svelte
-<!-- +layout.svelte -->
-<script>
-  import { onMount } from 'svelte';
-  import XmasMode from '$lib/xmas-mode.js';
-  onMount(() => { const xmas = XmasMode.init({ intensity: 'light' }); return () => xmas.destroy(); });
-</script>
-<slot />
+```js
+// Svelte / SvelteKit, inside the root layout script
+import { onMount } from 'svelte';
+onMount(() => {
+  const handle = window.XmasMode.init({ intensity: 'light' });
+  return () => handle.destroy();
+});
 ```
 
-## Astro
+## Next.js
 
-```astro
-<!-- in the base layout -->
-<script src="/xmas-mode.js" is:inline data-xmas-auto data-intensity="light"></script>
+In the root layout or Pages Router's _app, render this client component once.
+Next's Script handles loading so omit the separate head tag.
+
+```jsx
+'use client';
+import Script from 'next/script';
+import { useEffect, useState } from 'react';
+
+export default function Christmas() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const handle = window.XmasMode.init({ intensity: 'light' });
+    return () => handle.destroy();
+  }, [ready]);
+  return <Script src="/xmas-mode.js" onReady={() => setReady(true)} />;
+}
 ```
 
-With Astro view transitions, call `window.XmasMode.init()` again on `astro:after-swap`.
+For TypeScript, add the used API to a global declaration file and type any stored handle.
 
-## Notes
-
-- The file is UMD: `import XmasMode from './xmas-mode.js'` works in Vite/webpack/Rollup; a plain
-  `<script>` exposes `window.XmasMode`.
-- Imported on the server (SSR) it returns a no-op handle, so imports never crash a server build.
-- Elements rendered later (client routing, lazy content) are picked up by a MutationObserver.
-  Call `xmas.refresh()` after a route change if they are not.
-- TypeScript: `declare module './lib/xmas-mode.js';` in a `.d.ts` if the project is strict.
+```ts
+interface Window {
+  XmasMode: {
+    init(options?: { intensity?: 'light' | 'medium' | 'heavy' }): {
+      destroy(): void;
+      refresh(): void;
+    };
+  };
+}
+```
