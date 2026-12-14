@@ -3,7 +3,7 @@
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
   <a href="docs/examples.md">演示</a> ·
-  <a href="docs/integration.md">接入指南</a> ·
+  <a href="docs/integration.md">指南</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -24,14 +24,16 @@ npx skills add licorne26/xmas-mode
 **Codex**
 
 ```text
-$xmas-mode 给首页加一点小雪，给 Logo 戴上圣诞帽。
-保留导航栏的布局，把开关放到设置里。
+$xmas-mode 给首页加一点小雪。
+给 Logo 戴上圣诞帽，
+把开关放到设置里。
 ```
 
 **Claude Code**
 
 ```text
-/xmas-mode 在导航栏下挂一串彩灯，给价格卡片加积雪。
+/xmas-mode 在导航栏下挂彩灯，
+给价格卡片加积雪。
 结账页保持原样。
 ```
 
@@ -42,10 +44,11 @@ $xmas-mode 给首页加一点小雪，给 Logo 戴上圣诞帽。
 
 编码助手会复制一个无第三方依赖的文件，启用你选择的效果，标记需要装饰的元素。原有的字体、配色和布局都会保留。
 
-| 平台 | 实现 | 全年预览 |
-| --- | --- | --- |
-| Web | [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [框架示例](skills/xmas-mode/references/web/frameworks.md) | `?xmas=on` |
-| SwiftUI | [Swift](skills/xmas-mode/references/swiftui/XmasMode.swift) · iOS 16+、macOS 13+、visionOS | `-xmasMode on` |
+**Web** · [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [框架示例](skills/xmas-mode/references/web/frameworks.md)<br>
+在网址末尾添加 `?xmas=on` 即可预览。
+
+**SwiftUI** · [Swift 源码](skills/xmas-mode/references/swiftui/XmasMode.swift)<br>
+支持 iOS 16+、macOS 13+ 和 visionOS。在 Xcode 中添加启动参数 `-xmasMode on` 即可预览。
 
 - **自动过季**。按设备当地时间，从 12 月 1 日显示至次年 1 月 6 日。
 - **记住选择**。用户关闭装饰后，预览模式也会尊重这个设置。

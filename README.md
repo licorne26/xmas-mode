@@ -3,8 +3,8 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/examples.md">Demos</a> ·
-  <a href="docs/integration.md">Integration guide</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="docs/integration.md">Guide</a> ·
+  <a href="README.zh-CN.md">中文</a>
 </p>
 
 [![Snowfall, lights and Santa hats on the CoachKova website and SwiftUI demo](docs/showcase.gif)](docs/examples.md)
@@ -24,15 +24,17 @@ Open your project in **Codex** or **Claude Code** and try one of these prompts.
 **Codex**
 
 ```text
-$xmas-mode Add light snow and a Santa hat to the logo.
-Keep the navigation clear and put the switch in Settings.
+$xmas-mode Add light snow.
+Put a hat on the logo and
+a switch in Settings.
 ```
 
 **Claude Code**
 
 ```text
-/xmas-mode Hang lights below the header and add snow to the
-pricing cards. Leave the checkout page unchanged.
+/xmas-mode Add lights below
+the header on the homepage.
+Skip checkout.
 ```
 
 For a global install, append `-g`. To install manually, copy [the skill folder](skills/xmas-mode)
@@ -43,10 +45,11 @@ into `~/.agents/skills/` or `~/.claude/skills/`.
 Your agent copies one dependency-free file, mounts the selected effects and marks the
 elements you want to decorate. You keep your existing layout, colors and typography.
 
-| Platform | Implementation | Preview any day |
-| --- | --- | --- |
-| Web | [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [Frameworks](skills/xmas-mode/references/web/frameworks.md) | `?xmas=on` |
-| SwiftUI | [Swift](skills/xmas-mode/references/swiftui/XmasMode.swift) · iOS 16+, macOS 13+, visionOS | `-xmasMode on` |
+**Web** · [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [Framework examples](skills/xmas-mode/references/web/frameworks.md)<br>
+Append `?xmas=on` to the URL to preview any day.
+
+**SwiftUI** · [Swift source](skills/xmas-mode/references/swiftui/XmasMode.swift)<br>
+Supports iOS 16+, macOS 13+ and visionOS. Preview with the Xcode launch argument `-xmasMode on`.
 
 - **Seasonal by default.** Decorations appear December 1 through January 6, local time.
 - **Visitor control.** The switch remembers an opt-out, even during preview.
