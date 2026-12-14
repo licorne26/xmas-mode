@@ -15,6 +15,7 @@ such as which app to modify in a monorepo.
 ## Choose the integration
 
 Inspect the actual entry point, assets, target membership and any existing holiday layer.
+For a page-specific request, mount on that route and clean up on exit.
 Update an existing installation in place. Copy only the matching implementation.
 Select one logo with space above it and one or two prominent surfaces. Leave text, navigation,
 payments, camera guides and important controls clear. Skip clipped or obscured targets.
@@ -43,8 +44,8 @@ load it once before the closing body tag, adjusting the path for subdirectory de
 ### SwiftUI
 
 Add [XmasMode.swift](references/swiftui/XmasMode.swift) to the app target (iOS 16+, macOS 13+,
-visionOS). Apply `.xmasMode(intensity: .light)` once per root. Set `lights: false` to omit the
-garland. For static accents alone, omit the root modifier. Apply `.xmasHat()` or
+visionOS). Apply `.xmasMode(intensity: .light)` once per root. Use `.xmasMode(snow: false)` for lights alone
+or `.xmasMode(lights: false)` for snow alone. For hats or caps alone, omit the root modifier. Apply `.xmasHat()` or
 `.xmasSnowCap(cornerRadius: 16)` after clipping the host view. Match its radius.
 Place `XmasModeToggle()` in Settings. Pass the same custom `season:` to each modifier and
 the toggle. They share the preference but evaluate the calendar independently.

@@ -87,11 +87,12 @@ extension View {
     /// Snow and a string of lights over this view (usually the root view).
     func xmasMode(
         intensity: XmasIntensity = .medium,
+        snow: Bool = true,
         lights: Bool = true,
         season: XmasSeason = .standard,
         force: Bool? = nil
     ) -> some View {
-        modifier(XmasModeModifier(intensity: intensity, lights: lights, season: season, force: force))
+        modifier(XmasModeModifier(intensity: intensity, snow: snow, lights: lights, season: season, force: force))
     }
 
     /// A Santa hat on the top-left corner of this view. It scales with the view's height.
@@ -107,6 +108,7 @@ extension View {
 
 private struct XmasModeModifier: ViewModifier {
     var intensity: XmasIntensity
+    var snow: Bool
     var lights: Bool
     var season: XmasSeason
     var force: Bool?
@@ -118,7 +120,7 @@ private struct XmasModeModifier: ViewModifier {
             if enabled {
                 Seasonal(season: season, force: force) {
                     ZStack(alignment: .top) {
-                        if !reduceMotion {
+                        if snow && !reduceMotion {
                             SnowfallView(intensity: intensity).ignoresSafeArea()
                         }
                         if lights {

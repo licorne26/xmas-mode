@@ -30,12 +30,8 @@ with sync_playwright() as pw:
     page.click(".xm-toggle")
     page.goto(demo + "?xmas=off")
     assert not page.locator(".xm-toggle,.xm-layer").count()
-    page.evaluate("""() => {
-        let old = XmasMode.init({force:true});
-        window.current = XmasMode.init({force:true});
-        old.enable();
-    }""")
-    assert page.locator(".xm-layer").count() == 0  # URL override wins
+    # A query-string opt-out wins over the demo's forced preview.
+    assert not page.evaluate("XmasMode.init({force:true}).enabled")
     page.goto(demo)
     page.evaluate("""() => {
         let old = XmasMode.init({force:true});
@@ -45,6 +41,16 @@ with sync_playwright() as pw:
     assert page.locator(".xm-layer").count() == 1
     page.evaluate("current.destroy()")
     assert not page.locator(".xm-toggle,.xm-layer").count()
+    # Date checks use the device timezone and include both endpoints.
+    assert page.evaluate("""() => [[11,30], [12,1], [1,6], [1,7]].map(
+        ([m,d]) => XmasMode.isInSeason({}, new Date(2026, m-1, d))
+    )""") == [False, True, True, False]
+    page.evaluate("""() => {
+        window.current = XmasMode.init({force:true, snow:false, caps:false, hat:false});
+    }""")
+    assert page.locator(".xm-lights").count() == 1
+    assert not page.locator(".xm-snow,.xm-hat,.xm-cap").count()
+    page.evaluate("current.destroy()")
     page.clock.install(time="2027-01-06T23:59:50Z")
     page.clock.pause_at("2027-01-06T23:59:59Z")
     page.evaluate("XmasMode.init(); void 0")

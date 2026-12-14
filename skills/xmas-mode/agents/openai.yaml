@@ -1,0 +1,4 @@
+interface:
+  display_name: "Xmas Mode"
+  short_description: "Add seasonal snow, lights and hats to web and SwiftUI"
+  default_prompt: "Use $xmas-mode to add subtle Christmas decorations and a remembered off switch to this project."
