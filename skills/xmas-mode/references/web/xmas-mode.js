@@ -412,6 +412,13 @@
       return bars;
     }
 
+    // Opacity of an element including its ancestors, so decorations fade in and out with it.
+    function seenOpacity(n) {
+      var o = 1;
+      for (; n && n !== document.body && o > 0.01; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity) || 0;
+      return o;
+    }
+
     function place() {
       raf = 0;
       var vh = window.innerHeight, bars = avoidBars();
@@ -424,8 +431,11 @@
             if (!bars[b].el.contains(it.el) && r.top - 18 < bars[b].bottom) { visible = false; break; }
           }
         }
+        var fade = visible ? seenOpacity(it.el) : 0;
+        if (fade < 0.02) visible = false;
         it.node.style.display = visible ? '' : 'none';
         if (!visible) continue;
+        it.node.style.opacity = fade > 0.98 ? '' : fade.toFixed(2);
         if (it.kind === 'cap') {
           var w = Math.round(r.width);
           if (w !== it.width) {

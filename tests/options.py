@@ -89,15 +89,19 @@ with sync_playwright() as pw:
     # Caps follow elements that move without scrolling (an entrance animation).
     page2 = browser.new_page(viewport={"width": 600, "height": 600})
     page2.set_content("""<!doctype html><style>
-      @keyframes arrive { from { transform: translateY(160px) } to { transform: none } }
+      @keyframes arrive { from { transform: translateY(160px); opacity: 0 } to { transform: none } }
       body{margin:0} .b{display:block;width:240px;height:48px;margin:200px 40px;background:#f60;
       animation: arrive .6s ease-out .1s both}</style>
       <a class="b" data-xmas-cap href="#">Go</a><script>%s</script>
       <script>XmasMode.init({ force: true, snow: false, lights: false, toggle: false });</script>""" % JS)
+    page2.wait_for_timeout(60)  # still invisible: the cap must not show yet
+    early = page2.evaluate("document.querySelector('.xm-cap').style.display")
+    assert early == "none", f"cap showed before its element faded in ({early!r})"
     page2.wait_for_timeout(1200)
     gap = page2.evaluate("""() => document.querySelector('.xm-cap').getBoundingClientRect().bottom
         - document.querySelector('.b').getBoundingClientRect().top""")
     assert 0 <= gap <= 14, f"cap should end on the button's top edge, gap={gap}"
+    assert page2.evaluate("document.querySelector('.xm-cap').style.opacity") == ""
     page2.close()
 
     assert not errors, errors
