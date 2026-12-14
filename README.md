@@ -2,12 +2,12 @@
 <p align="center">An agent skill for adding Christmas decorations to websites and SwiftUI apps.</p>
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
-  <a href="docs/examples.md">Demos</a> ·
+  <a href="https://licorne26.github.io/xmas-mode/">Live demo</a> ·
   <a href="docs/integration.md">Guide</a> ·
   <a href="README.zh-CN.md">中文</a>
 </p>
 
-[![Snowfall, lights and Santa hats on the CoachKova website and SwiftUI demo](docs/showcase.gif)](docs/examples.md)
+[![Snowfall, lights and Santa hats on the CoachKova website and SwiftUI demo](docs/showcase.gif)](https://licorne26.github.io/xmas-mode/)
 
 <p align="center"><sub>Featuring <a href="https://coachkova.com/">CoachKova</a>, an iPhone workout coach that counts reps and checks form.</sub></p>
 

@@ -503,8 +503,8 @@
       version: VERSION,
       enabled: false,
       isInSeason: function () { return isInSeason(opts); },
-      enable: function () { if (!available) return; writePref('on'); handle.enabled = true; mount(); sync(); },
-      disable: function () { if (!available) return; writePref('off'); handle.enabled = false; unmount(); sync(); },
+      enable: function () { if (!available) return; if (opts.persist !== false) writePref('on'); handle.enabled = true; mount(); sync(); },
+      disable: function () { if (!available) return; if (opts.persist !== false) writePref('off'); handle.enabled = false; unmount(); sync(); },
       toggle: function () { handle.enabled ? handle.disable() : handle.enable(); },
       refresh: function () { parts.forEach(function (p) { if (p.refresh) p.refresh(); }); },
       destroy: function () {
@@ -560,7 +560,7 @@
         toggleBtn.addEventListener('click', handle.toggle);
         document.body.appendChild(toggleBtn);
       }
-      if (readPref() !== 'off') { handle.enabled = true; mount(); }
+      if (opts.persist === false || readPref() !== 'off') { handle.enabled = true; mount(); }
       sync();
     }
 

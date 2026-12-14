@@ -35,3 +35,10 @@ Choose an iPhone simulator and press Run. Tap the sliders to open settings.
 Toggle decorations, relaunch and check that your choice persists.
 
 [Source](../examples/swiftui-demo/Sources/DemoApp.swift) · [Dark screenshot](ios-dark.png) · [Light screenshot](ios-light.png)
+
+## Interactive playground
+
+[Open the live playground](https://licorne26.github.io/xmas-mode/) to compare effects, switch themes and copy a prompt.
+The App tab uses a browser mockup with a CoachKova screenshot. Use the SwiftUI project above
+to check native rendering. For local development, run `python3 -m http.server 8000` from the
+repository root and open `http://localhost:8000/`. The preview frames need a shared origin.

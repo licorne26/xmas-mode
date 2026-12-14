@@ -2,12 +2,12 @@
 <p align="center">用一句话给网站和 SwiftUI 应用加上圣诞装饰。</p>
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
-  <a href="docs/examples.md">演示</a> ·
+  <a href="https://licorne26.github.io/xmas-mode/">在线体验</a> ·
   <a href="docs/integration.md">指南</a> ·
   <a href="README.md">English</a>
 </p>
 
-[![CoachKova 官网和 SwiftUI 示例中的落雪、彩灯与圣诞帽](docs/showcase.gif)](docs/examples.md)
+[![CoachKova 官网和 SwiftUI 示例中的落雪、彩灯与圣诞帽](docs/showcase.gif)](https://licorne26.github.io/xmas-mode/)
 
 <p align="center"><sub>演示选用 <a href="https://coachkova.com/">CoachKova</a>，一款用 iPhone 摄像头记录训练次数、检查动作的健身应用。</sub></p>
 

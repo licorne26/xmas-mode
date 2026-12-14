@@ -34,6 +34,6 @@
   theme.onclick = () => {
     theme.setAttribute('aria-pressed', document.documentElement.classList.toggle('light'));
   };
-  XmasMode.init({force: true, lights: '.top'});
+  if (!new URLSearchParams(location.search).has('playground')) XmasMode.init({force: true, lights: '.top'});
 </script>
 </html>
