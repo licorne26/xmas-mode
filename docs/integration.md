@@ -1,6 +1,6 @@
 # Integration guide
 
-[Back to xmas-mode](../README.md) · [Web](#web) · [SwiftUI](#swiftui) · [Troubleshooting](#troubleshooting)
+[Back to xmas-mode](../README.md) · [Web](#web) · [Strict CSP](#strict-content-security-policy) · [SwiftUI](#swiftui) · [Troubleshooting](#troubleshooting)
 
 ## Web
 
@@ -41,6 +41,26 @@ Use one active instance per page. For single-page apps, call `decorations.destro
 leaving the decorated route. [Framework examples](../skills/xmas-mode/references/web/frameworks.md)
 cover React, Next.js, Vue, Nuxt, SvelteKit and Astro.
 
+### Strict Content-Security-Policy
+
+By default the script adds one `<style>` element. If your policy has `style-src` without
+`'unsafe-inline'`, serve [xmas-mode.css](../skills/xmas-mode/references/web/xmas-mode.css) too
+and link it before the script. The script sees the rules and skips its own `<style>`. Nothing
+else needs relaxing: positions are set through the CSSOM, which `style-src` allows.
+
+```html
+<link rel="stylesheet" href="/xmas-mode.css">
+<script src="/xmas-mode.js" data-xmas-auto data-intensity="light"></script>
+```
+
+| Policy | What to do |
+| --- | --- |
+| `style-src 'self'` | Link `xmas-mode.css` (optionally add `data-styles="external"`) |
+| `style-src 'nonce-…'` | Put the nonce on the script tag, or pass `styles: { nonce }` |
+| No policy or `'unsafe-inline'` | Nothing: the script injects its styles |
+
+If the styles are blocked, the console shows a warning that starts with `[xmas-mode]`.
+
 ## SwiftUI
 
 Add [XmasMode.swift](../skills/xmas-mode/references/swiftui/XmasMode.swift) to your target.
@@ -74,6 +94,9 @@ Use `.xmasMode(season: holiday)`, `.xmasHat(season: holiday)`,
   Static decorations stay visible when motion is reduced.
 - **Snow caps moved after navigation.** Check the target's size and visibility. On the web,
   call `decorations.refresh()` after the layout settles.
+- **Decorations are unstyled or the console warns `[xmas-mode] Styles are missing`.** A strict
+  Content-Security-Policy blocked the inline `<style>`. Link `xmas-mode.css`, see
+  [Strict Content-Security-Policy](#strict-content-security-policy).
 - **The tree covers another control.** Move it to the opposite bottom corner or place the
   switch in the app's settings. Keep the switch keyboard accessible.
 

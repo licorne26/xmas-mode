@@ -1,0 +1,26 @@
+/*! xmas-mode web v1.0.0 · MIT License
+ *  Styles for xmas-mode.js. Load this file when your Content-Security-Policy
+ *  blocks inline <style> (style-src without 'unsafe-inline'):
+ *    <link rel="stylesheet" href="/xmas-mode.css">
+ *  The script sees these rules and skips injecting its own.
+ *  Generated from xmas-mode.js by scripts/build-css.js. Do not edit by hand.
+ */
+.xm-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+.xm-layer *{pointer-events:none}
+.xm-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+.xm-cap,.xm-hat{position:fixed;top:0;left:0;will-change:transform}
+.xm-cap svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(30,50,80,.28))}
+.xm-hat svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.xm-lights{position:fixed;left:0;top:0;width:100%;height:46px}
+.xm-lights svg{display:block;overflow:visible}
+.xm-bulb{animation:xm-twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes xm-twinkle{0%,100%{opacity:1}
+50%{opacity:.35}}
+.xm-reduced .xm-bulb{animation:none}
+.xm-toggle{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .15s ease,opacity .15s ease}
+.xm-toggle:hover{transform:scale(1.08)}
+.xm-toggle:focus-visible{outline:3px solid #2f7d4f;outline-offset:2px}
+.xm-toggle[aria-pressed="false"]{opacity:.55;filter:grayscale(1)}
+.xm-toggle.xm-right{right:16px}
+.xm-toggle.xm-left{left:16px}
+@media print{.xm-layer,.xm-toggle{display:none!important}}

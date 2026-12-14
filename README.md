@@ -45,8 +45,9 @@ into `~/.agents/skills/` or `~/.claude/skills/`.
 Your agent copies one dependency-free file, mounts the selected effects and marks the
 elements you want to decorate. You keep your existing layout, colors and typography.
 
-**Web** · [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [Framework examples](skills/xmas-mode/references/web/frameworks.md)<br>
-Append `?xmas=on` to the URL to preview any day.
+**Web** · [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [CSS for strict CSP](skills/xmas-mode/references/web/xmas-mode.css) · [Framework examples](skills/xmas-mode/references/web/frameworks.md)<br>
+Append `?xmas=on` to the URL to preview any day. Works under a strict Content-Security-Policy
+(`style-src 'self'`) with the separate stylesheet, or with a nonce.
 
 **SwiftUI** · [Swift source](skills/xmas-mode/references/swiftui/XmasMode.swift)<br>
 Supports iOS 16+, macOS 13+ and visionOS. Preview with the Xcode launch argument `-xmasMode on`.

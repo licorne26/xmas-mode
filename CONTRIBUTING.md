@@ -13,7 +13,12 @@ source /tmp/xmas-mode-tests/bin/activate
 python -m pip install playwright
 python -m playwright install chromium
 python tests/web.py
+python tests/csp.py
+node scripts/build-css.js --check
 ```
+
+`xmas-mode.css` is generated from the CSS inside `xmas-mode.js`. After changing styles in
+the script, run `node scripts/build-css.js` and commit both files.
 
 ## SwiftUI checks
 

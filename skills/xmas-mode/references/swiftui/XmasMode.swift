@@ -38,7 +38,21 @@ private struct Seasonal<Content: View>: View {
             if XmasMode.isInSeason(season, force: force, date: date) { content() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in date = Date() }
-        .onChange(of: phase) { phase in if phase == .active { date = Date() } }
+        .modifier(OnBecomeActive(phase: phase) { date = Date() })
+    }
+}
+
+// `onChange(of:)` changed signature in iOS 17 / macOS 14; use the new one when available.
+private struct OnBecomeActive: ViewModifier {
+    let phase: ScenePhase
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17, macOS 14, tvOS 17, watchOS 10, visionOS 1, *) {
+            content.onChange(of: phase) { _, new in if new == .active { action() } }
+        } else {
+            content.onChange(of: phase) { new in if new == .active { action() } }
+        }
     }
 }
 

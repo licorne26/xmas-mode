@@ -9,6 +9,7 @@
  *  Mark elements:        data-xmas-cap  → snow on top of it
  *                        data-xmas-hat  → Santa hat on its top-left corner
  *  Preview any day:      add ?xmas=on to the URL (?xmas=off forces it off)
+ *  Strict CSP:           also load xmas-mode.css; nothing inline is needed then
  */
 (function (global, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -31,8 +32,35 @@
     toggle: true,              // floating on/off button
     togglePosition: 'bottom-right', // 'bottom-right' | 'bottom-left'
     zIndex: 2147483000,
-    respectReducedMotion: true // no falling snow or twinkling when the OS asks for less motion
+    respectReducedMotion: true, // no falling snow or twinkling when the OS asks for less motion
+    styles: 'auto'             // 'auto' = use xmas-mode.css if loaded, else inject a <style>;
+                               // 'external' = never inject (strict CSP); { nonce } = inject with a CSP nonce
   };
+
+  // ---------- styles (also shipped as xmas-mode.css) ----------
+
+  var CSS = [
+    '.xm-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}',
+    '.xm-layer *{pointer-events:none}',
+    '.xm-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}',
+    '.xm-cap,.xm-hat{position:fixed;top:0;left:0;will-change:transform}',
+    '.xm-cap svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(30,50,80,.28))}',
+    '.xm-hat svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}',
+    '.xm-lights{position:fixed;left:0;top:0;width:100%;height:46px}',
+    '.xm-lights svg{display:block;overflow:visible}',
+    '.xm-bulb{animation:xm-twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}',
+    '@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.35}}',
+    '.xm-reduced .xm-bulb{animation:none}',
+    '.xm-toggle{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);',
+    'background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);',
+    'box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;line-height:1;cursor:pointer;padding:0;',
+    'display:flex;align-items:center;justify-content:center;transition:transform .15s ease,opacity .15s ease}',
+    '.xm-toggle:hover{transform:scale(1.08)}',
+    '.xm-toggle:focus-visible{outline:3px solid #2f7d4f;outline-offset:2px}',
+    '.xm-toggle[aria-pressed="false"]{opacity:.55;filter:grayscale(1)}',
+    '.xm-toggle.xm-right{right:16px}.xm-toggle.xm-left{left:16px}',
+    '@media print{.xm-layer,.xm-toggle{display:none!important}}'
+  ].join('');
 
   var noop = function () {};
   var SSR_HANDLE = {
@@ -41,7 +69,7 @@
   };
 
   if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return { init: function () { return SSR_HANDLE; }, isInSeason: function () { return false; }, version: VERSION };
+    return { init: function () { return SSR_HANDLE; }, isInSeason: function () { return false; }, version: VERSION, css: CSS };
   }
 
   // ---------- helpers ----------
@@ -118,36 +146,31 @@
     return !(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
 
-  // ---------- styles ----------
+  function hasStyles() {
+    // A probe element tells us whether xmas-mode rules are active (inline or from xmas-mode.css).
+    var probe = el('div', 'xm-layer');
+    probe.style.display = 'none';
+    (document.body || document.documentElement).appendChild(probe);
+    var ok = getComputedStyle(probe).position === 'fixed';
+    probe.remove();
+    return ok;
+  }
 
-  var CSS = [
-    '.xm-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}',
-    '.xm-layer *{pointer-events:none}',
-    '.xm-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}',
-    '.xm-cap,.xm-hat{position:fixed;top:0;left:0;will-change:transform}',
-    '.xm-cap svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(30,50,80,.28))}',
-    '.xm-hat svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}',
-    '.xm-lights{position:fixed;left:0;top:0;width:100%;height:46px}',
-    '.xm-lights svg{display:block;overflow:visible}',
-    '.xm-bulb{animation:xm-twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}',
-    '@keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.35}}',
-    '.xm-reduced .xm-bulb{animation:none}',
-    '.xm-toggle{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);',
-    'background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);',
-    'box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;line-height:1;cursor:pointer;padding:0;',
-    'display:flex;align-items:center;justify-content:center;transition:transform .15s ease,opacity .15s ease}',
-    '.xm-toggle:hover{transform:scale(1.08)}',
-    '.xm-toggle:focus-visible{outline:3px solid #2f7d4f;outline-offset:2px}',
-    '.xm-toggle[aria-pressed="false"]{opacity:.55;filter:grayscale(1)}',
-    '.xm-toggle.xm-right{right:16px}.xm-toggle.xm-left{left:16px}',
-    '@media print{.xm-layer,.xm-toggle{display:none!important}}'
-  ].join('');
-
-  function injectStyle() {
-    if (document.getElementById('xmas-mode-style')) return;
-    var s = el('style', null, { id: 'xmas-mode-style' });
-    s.textContent = CSS;
-    (document.head || document.documentElement).appendChild(s);
+  var warned = false;
+  function ensureStyles(mode) {
+    if (hasStyles()) return;
+    if (mode !== 'external' && !document.getElementById('xmas-mode-style')) {
+      var s = el('style', null, { id: 'xmas-mode-style' });
+      if (typeof mode === 'object' && mode.nonce) s.setAttribute('nonce', mode.nonce);
+      s.textContent = CSS;
+      (document.head || document.documentElement).appendChild(s);
+      if (hasStyles()) return;
+    }
+    if (!warned && window.console) {
+      warned = true;
+      console.warn('[xmas-mode] Styles are missing. If your Content-Security-Policy blocks inline <style>, ' +
+        'serve xmas-mode.css with <link rel="stylesheet" href="/xmas-mode.css"> or pass styles: { nonce: "..." }.');
+    }
   }
 
   // ---------- snow ----------
@@ -552,7 +575,7 @@
       if (show === available) return;
       if (!show) { hide(); return; }
       available = true;
-      injectStyle();
+      ensureStyles(opts.styles);
       if (opts.toggle) {
         toggleBtn = el('button', 'xm-toggle ' + (opts.togglePosition === 'bottom-left' ? 'xm-left' : 'xm-right'), { type: 'button' });
         toggleBtn.textContent = '🎄';
@@ -581,8 +604,10 @@
     if (ds.toggle) o.toggle = ds.toggle !== 'false';
     if (ds.lights) o.lights = ds.lights === 'false' ? false : (ds.lights === 'true' ? true : ds.lights);
     if (ds.snow) o.snow = ds.snow !== 'false';
+    if (ds.styles) o.styles = ds.styles;
+    if (ds.nonce || me.nonce) o.styles = o.styles === 'external' ? 'external' : { nonce: ds.nonce || me.nonce };
     init(o);
   }
 
-  return { init: init, isInSeason: function (o, d) { return isInSeason(o || DEFAULTS, d); }, version: VERSION, defaults: DEFAULTS };
+  return { init: init, isInSeason: function (o, d) { return isInSeason(o || DEFAULTS, d); }, version: VERSION, defaults: DEFAULTS, css: CSS };
 });

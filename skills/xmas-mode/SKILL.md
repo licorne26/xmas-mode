@@ -22,7 +22,8 @@ payments, camera guides and important controls clear. Skip clipped or obscured t
 
 ### Web
 
-Copy [xmas-mode.js](references/web/xmas-mode.js) to a public asset path. For plain HTML
+Copy [xmas-mode.js](references/web/xmas-mode.js) to a public asset path (plus
+[xmas-mode.css](references/web/xmas-mode.css) under a strict CSP, see below). For plain HTML
 load it once before the closing body tag, adjusting the path for subdirectory deployments.
 
 ```html
@@ -39,7 +40,13 @@ load it once before the closing body tag, adjusting the path for subdirectory de
   Disable unrequested effects. Use `refresh()` after layout shifts if needed.
 - If the floating tree covers another control, set `togglePosition: 'bottom-left'` or use
   `toggle: false` with an accessible settings control wired to the handle's `toggle()`.
-  Check the site's style policy if injected CSS is blocked. Preserve the site's security settings.
+- Before mounting, read the site's Content-Security-Policy (`_headers`, `vercel.json`,
+  `netlify.toml`, server or meta tag). If `style-src` lacks `'unsafe-inline'`, also copy
+  [xmas-mode.css](references/web/xmas-mode.css) and link it in the head, before the script:
+  `<link rel="stylesheet" href="/xmas-mode.css">`. The script detects it and injects nothing.
+  If the site uses nonces, pass `styles: { nonce }` instead (auto-init picks up the script
+  tag's `nonce`). Never loosen the policy, and never fork `xmas-mode.js` for it.
+  A console warning starting with `[xmas-mode]` means the styles were blocked.
 
 ### SwiftUI
 

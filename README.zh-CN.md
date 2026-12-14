@@ -44,8 +44,9 @@ $xmas-mode 给首页加一点小雪。
 
 编码助手会复制一个无第三方依赖的文件，启用你选择的效果，标记需要装饰的元素。原有的字体、配色和布局都会保留。
 
-**Web** · [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [框架示例](skills/xmas-mode/references/web/frameworks.md)<br>
+**Web** · [JavaScript](skills/xmas-mode/references/web/xmas-mode.js) · [严格 CSP 用的 CSS](skills/xmas-mode/references/web/xmas-mode.css) · [框架示例](skills/xmas-mode/references/web/frameworks.md)<br>
 在网址末尾添加 `?xmas=on` 即可预览。
+网站开了严格的内容安全策略（`style-src 'self'`）也能用：另外引入这个 CSS 文件，或者用 nonce。
 
 **SwiftUI** · [Swift 源码](skills/xmas-mode/references/swiftui/XmasMode.swift)<br>
 支持 iOS 16+、macOS 13+ 和 visionOS。在 Xcode 中添加启动参数 `-xmasMode on` 即可预览。
