@@ -15,7 +15,7 @@ off after Jan 6.
 ## Install
 
 ```bash
-npx skills@latest add OWNER/xmas-mode -g
+npx skills@latest add licorne26/xmas-mode -g
 ```
 
 Or copy `skills/xmas-mode` into `~/.claude/skills/` (Claude Code) or `~/.agents/skills/`.
